@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  rag-api:
+    build: .
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - VECTOR_DB_TYPE=chroma
+      - LLM_MODEL=gpt-4
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    networks:
+      - rag-network
+    depends_on:
+      - chroma
+
+  chroma:
+    image: ghcr.io/chroma-core/chroma:latest
+    ports:
+      - "8001:8000"
+    networks:
+      - rag-network
+    volumes:
+      - ./data/chroma:/chroma/data
+
+networks:
+  rag-network:
+    driver: bridge
